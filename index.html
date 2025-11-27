@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проект 1430 - Г.В. Кисунько</title>
+    <style>
+/* Design System */
+:root {
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-red-500-rgb: 192, 21, 47;
+
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+
+  --font-family-base: "Courier New", monospace;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 32px;
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --radius-base: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: var(--color-charcoal-700);
+    --color-surface: var(--color-charcoal-800);
+    --color-text: var(--color-gray-200);
+    --color-text-secondary: rgba(167, 169, 169, 0.7);
+    --color-primary: var(--color-teal-300);
+    --color-primary-hover: var(--color-teal-400);
+    --color-border: rgba(119, 124, 124, 0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family-base);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Loading Screen */
+#loadingScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity 0.5s ease-out;
+}
+
+#loadingScreen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.project-logo {
+  width: 120px;
+  height: 120px;
+  margin-bottom: var(--space-32);
+  position: relative;
+}
+
+.radar-icon {
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--color-teal-300);
+  border-radius: 50%;
+  position: relative;
+  animation: radarPulse 2s infinite;
+}
+
+.radar-icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 50%;
+  background: var(--color-teal-300);
+  transform-origin: top center;
+  transform: translate(-50%, 0) rotate(0deg);
+  animation: radarSweep 2s linear infinite;
+}
+
+@keyframes radarPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(50, 184, 198, 0.5); }
+  50% { box-shadow: 0 0 40px rgba(50, 184, 198, 0.8); }
+}
+
+@keyframes radarSweep {
+  0% { transform: translate(-50%, 0) rotate(0deg); }
+  100% { transform: translate(-50%, 0) rotate(360deg); }
+}
+
+.title-typewriter {
+  font-size: var(--font-size-3xl);
+  font-weight: bold;
+  color: var(--color-teal-300);
+  letter-spacing: 4px;
+  margin-bottom: var(--space-16);
+  min-height: 50px;
+}
+
+.subtitle-loading {
+  font-size: var(--font-size-lg);
+  color: var(--color-gray-300);
+  margin-bottom: var(--space-32);
+  opacity: 0;
+  animation: fadeIn 1s ease-in 2s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.loading-dots::after {
+  content: '';
+  animation: loadingDots 1.5s infinite;
+}
+
+@keyframes loadingDots {
+  0%, 20% { content: '.'; }
+  40% { content: '..'; }
+  60%, 100% { content: '...'; }
+}
+
+/* Menu Buttons */
+.menu-buttons {
+  display: flex;
+  gap: var(--space-24);
+  opacity: 0;
+  animation: fadeIn 1s ease-in 3.5s forwards;
+}
+
+.menu-btn {
+  padding: var(--space-16) var(--space-32);
+  font-size: var(--font-size-lg);
+  font-family: var(--font-family-base);
+  background: transparent;
+  border: 2px solid var(--color-teal-300);
+  color: var(--color-teal-300);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.menu-btn:hover {
+  background: var(--color-teal-300);
+  color: var(--color-charcoal-700);
+  box-shadow: 0 0 20px rgba(50, 184, 198, 0.5);
+}
+
+/* Main App */
+#app {
+  display: none;
+  min-height: 100vh;
+  padding: var(--space-24);
+}
+
+#app.active {
+  display: block;
+}
+
+/* Quest Mode */
+.quest-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-32);
+}
+
+.chapter {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  padding: var(--space-32);
+  margin-bottom: var(--space-24);
+}
+
+.chapter-title {
+  font-size: var(--font-size-2xl);
+  color: var(--color-primary);
+  margin-bottom: var(--space-8);
+  letter-spacing: 2px;
+}
+
+.chapter-subtitle {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-24);
+}
+
+.chapter-content {
+  font-size: var(--font-size-base);
+  line-height: 1.8;
+  margin-bottom: var(--space-24);
+}
+
+.dialog-line {
+  margin-bottom: var(--space-16);
+  padding: var(--space-12);
+  background: rgba(var(--color-teal-500-rgb), 0.05);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-base);
+}
+
+.speaker {
+  font-weight: bold;
+  font-size: var(--font-size-base);
+  margin-bottom: var(--space-8);
+  letter-spacing: 1px;
+}
+
+.speaker-archive {
+  color: var(--color-primary);
+}
+
+.speaker-student {
+  color: var(--color-orange-500);
+}
+
+.dialog-text {
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.chapter-photo {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: var(--space-24) 0;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-base);
+  display: block;
+}
+
+.photo-caption {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  font-style: italic;
+  margin-top: var(--space-8);
+  text-align: center;
+}
+
+.final-screen {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-base);
+  padding: var(--space-32);
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.final-title {
+  font-size: var(--font-size-3xl);
+  color: var(--color-primary);
+  margin-bottom: var(--space-24);
+  letter-spacing: 3px;
+}
+
+.final-content {
+  font-size: var(--font-size-lg);
+  line-height: 1.8;
+  margin-bottom: var(--space-32);
+}
+
+.return-menu-btn {
+  padding: var(--space-16) var(--space-32);
+  font-size: var(--font-size-xl);
+  font-family: var(--font-family-base);
+  background: var(--color-red-500);
+  border: 3px solid var(--color-red-500);
+  color: var(--color-white);
+  cursor: pointer;
+  border-radius: var(--radius-base);
+  transition: all 0.3s ease;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: bold;
+  box-shadow: 0 0 20px rgba(192, 21, 47, 0.5);
+}
+
+.return-menu-btn:hover {
+  background: var(--color-white);
+  color: var(--color-red-500);
+  box-shadow: 0 0 30px rgba(192, 21, 47, 0.8);
+  transform: scale(1.05);
+}
+
+.choice-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+}
+
+.choice-btn {
+  padding: var(--space-16);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  color: var(--color-text);
+  cursor: pointer;
+  border-radius: var(--radius-base);
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.choice-btn:hover {
+  background: var(--color-primary);
+  color: var(--color-white);
+  transform: translateX(10px);
+}
+
+.back-btn {
+  position: fixed;
+  top: var(--space-24);
+  left: var(--space-24);
+  padding: var(--space-16) var(--space-24);
+  font-family: var(--font-family-base);
+  background: var(--color-primary);
+  border: none;
+  color: var(--color-white);
+  cursor: pointer;
+  border-radius: var(--radius-base);
+  transition: all 0.3s ease;
+  z-index: 100;
+}
+
+.back-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+/* Tower Defense */
+.defense-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-24);
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-24);
+  padding: var(--space-16);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+}
+
+.stats {
+  display: flex;
+  gap: var(--space-24);
+}
+
+.stat-item {
+  font-size: var(--font-size-lg);
+}
+
+.stat-label {
+  color: var(--color-text-secondary);
+  margin-right: var(--space-8);
+}
+
+.stat-value {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+.game-canvas {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-base);
+  display: block;
+  margin: 0 auto var(--space-24);
+}
+
+.tower-panel {
+  display: flex;
+  gap: var(--space-16);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-24);
+}
+
+.tower-card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-base);
+  padding: var(--space-16);
+  width: 200px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tower-card:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-5px);
+}
+
+.tower-card.selected {
+  border-color: var(--color-primary);
+  background: rgba(var(--color-teal-500-rgb), 0.1);
+}
+
+.tower-name {
+  font-size: var(--font-size-lg);
+  color: var(--color-primary);
+  margin-bottom: var(--space-8);
+}
+
+.tower-stats {
+  font-size: var(--font-size-base);
+  margin-bottom: var(--space-8);
+}
+
+.tower-cost {
+  font-weight: bold;
+  color: var(--color-orange-500);
+}
+
+.historical-fact {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-base);
+  padding: var(--space-24);
+  margin: var(--space-24) 0;
+  text-align: center;
+}
+
+.fact-title {
+  font-size: var(--font-size-2xl);
+  color: var(--color-primary);
+  margin-bottom: var(--space-16);
+}
+
+.fact-content {
+  font-size: var(--font-size-lg);
+  line-height: 1.8;
+}
+
+/* Sound Settings */
+.sound-controls {
+  position: fixed;
+  bottom: var(--space-24);
+  right: var(--space-24);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  padding: var(--space-16);
+  z-index: 100;
+}
+
+.sound-toggle {
+  padding: var(--space-8) var(--space-16);
+  font-family: var(--font-family-base);
+  background: var(--color-primary);
+  border: none;
+  color: var(--color-white);
+  cursor: pointer;
+  border-radius: var(--radius-base);
+  margin-bottom: var(--space-8);
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.volume-slider {
+  width: 100px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .menu-buttons {
+    flex-direction: column;
+  }
+  
+  .game-header {
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+  
+  .tower-panel {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="project-logo">
+            <div class="radar-icon"></div>
+        </div>
+        <div class="title-typewriter" id="titleTypewriter"></div>
+        <div class="subtitle-loading">
+            <span class="loading-dots">Инициализация исторического архива</span>
+        </div>
+        <div class="menu-buttons" id="menuButtons">
+            <button class="menu-btn" onclick="startQuest()">ТЕКСТОВЫЙ КВЕСТ</button>
+            <button class="menu-btn" onclick="startDefense()">TOWER DEFENSE</button>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app">
+        <button class="back-btn" onclick="returnToMenu()">← МЕНЮ</button>
+        
+        <!-- Quest Mode -->
+        <div id="questMode" class="hidden">
+            <div class="quest-container" id="questContainer"></div>
+        </div>
+
+        <!-- Tower Defense Mode -->
+        <div id="defenseMode" class="hidden">
+            <div class="defense-container">
+                <div class="game-header">
+                    <h2 style="color: var(--color-primary); letter-spacing: 2px;">СИСТЕМА "А" - ОБОРОНА ПОЛИГОНА</h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Здоровье:</span>
+                            <span class="stat-value" id="health">100</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Ресурсы:</span>
+                            <span class="stat-value" id="resources">1000</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Волна:</span>
+                            <span class="stat-value" id="wave">1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <canvas id="gameCanvas" class="game-canvas" width="800" height="600"></canvas>
+
+                <div class="tower-panel" id="towerPanel"></div>
+
+                <div id="historicalFact" class="historical-fact hidden">
+                    <div class="fact-title" id="factTitle"></div>
+                    <div class="fact-content" id="factContent"></div>
+                    <button class="menu-btn" style="margin-top: var(--space-24);" onclick="nextWave()">СЛЕДУЮЩАЯ ВОЛНА</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sound Controls -->
+    <div class="sound-controls">
+        <button class="sound-toggle" onclick="toggleSound()" id="soundBtn">🔊 Звук: ВКЛ</button>
+        <div class="volume-control">
+            <label style="font-size: 12px;">Громкость:</label>
+            <input type="range" class="volume-slider" min="0" max="100" value="50" onchange="changeVolume(this.value)">
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
